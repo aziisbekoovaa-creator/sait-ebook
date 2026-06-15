@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Сөздөрдү чогулт</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+.game-box{
+    width:90%;
+    max-width:800px;
+    margin:50px auto;
+
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(20px);
+
+    border-radius:35px;
+
+    padding:40px;
+
+    text-align:center;
+}
+
+.score{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.scrambled{
+    font-size:42px;
+    font-weight:800;
+    letter-spacing:8px;
+
+    margin:30px 0;
+}
+
+.answers button{
+    width:100%;
+
+    padding:18px;
+
+    margin:10px 0;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,.8);
+
+    font-size:20px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.answers button:hover{
+    transform:translateY(-3px);
+}
+
+.correct{
+    background:#dcfce7 !important;
+}
+
+.wrong{
+    background:#fee2e2 !important;
+}
+
+.result{
+    margin-top:20px;
+    font-size:24px;
+    font-weight:700;
+}
+
+.next-btn{
+    margin-top:20px;
+
+    padding:15px 35px;
+
+    border:none;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        135deg,
+        #8b5cf6,
+        #ec4899
+    );
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="aurora aurora1"></div>
+<div class="aurora aurora2"></div>
+<div class="aurora aurora3"></div>
+
+<header>
+
+<div class="subtitle">
+Электрондук окуу китеп
+</div>
+
+<h1>🧩 СӨЗДӨРДҮ ЧОГУЛТ</h1>
+
+</header>
+
+<div class="game-box">
+
+<div class="score">
+Упай: <span id="score">0</span>
+</div>
+
+<div class="scrambled" id="scrambled"></div>
+
+<div class="answers">
+
+<button id="a0" onclick="checkAnswer(0)"></button>
+
+<button id="a1" onclick="checkAnswer(1)"></button>
+
+<button id="a2" onclick="checkAnswer(2)"></button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button class="next-btn"
+onclick="nextWord()">
+Кийинки сөз </button>
+
+</div>
+
+<script>
+
+let games = [
+
+{
+scrambled:"Л И Т Е Н Л Е К Т И Н",
+options:["Интерфейс","Интеллект","Интернет"],
+correct:1
+},
+
+{
+scrambled:"Т Г И Р Л О А М",
+options:["Монитор","Алгоритм","Логотип"],
+correct:1
+},
+
+{
+scrambled:"О Д К О Д О О",
+options:["Сервер","Коддоо","Диск"],
+correct:1
+},
+
+{
+scrambled:"В Е Р С Е Р",
+options:["Модем","Браузер","Сервер"],
+correct:2
+},
+
+{
+scrambled:"Т О К О П Р Л О",
+options:["Процессор","Протокол","Портал"],
+correct:1
+},
+
+{
+scrambled:"Т А Р Г И К А Ф",
+options:["Тармактар","Графика","Файлдар"],
+correct:1
+},
+
+{
+scrambled:"С Е Ц П Р О С С Р О",
+options:["Клавиатура","Компилятор","Процессор"],
+correct:2
+},
+
+{
+scrambled:"Т Е Н И Р Т Н Е",
+options:["Интернет","Информатика","Интерфейс"],
+correct:0
+},
+
+{
+scrambled:"Л А В И Д А Т У Р А К",
+options:["Навигация","Клавиатура","Калькулятор"],
+correct:1
+},
+
+{
+scrambled:"Т А И Н Ф О Р К А М И",
+options:["Автоматика","Маалыматтык","Информатика"],
+correct:2
+},
+
+{
+scrambled:"М А Т А Л Ы Ы М",
+options:["Математика","Маалымат","Монитор"],
+correct:1
+},
+
+{
+scrambled:"Т А Б А З А Л А Р",
+options:["Таблицалар","Маалымат базалар","Базарлар"],
+correct:1
+},
+
+{
+scrambled:"Т И К И П С Е Л",
+options:["Пиксел","Биттер","Сервер"],
+correct:0
+},
+
+{
+scrambled:"Т А М А Р К",
+options:["Термин","Тармак","Тегдер"],
+correct:1
+},
+
+{
+scrambled:"Л У Б У Т",
+options:["Сервер","Булут","Браузер"],
+correct:1
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+loadGame();
+
+function loadGame(){
+
+answered = false;
+
+document.getElementById("result").innerHTML="";
+
+document.getElementById("scrambled").innerHTML=
+games[current].scrambled;
+
+document.getElementById("a0").innerHTML=
+games[current].options[0];
+
+document.getElementById("a1").innerHTML=
+games[current].options[1];
+
+document.getElementById("a2").innerHTML=
+games[current].options[2];
+
+let buttons =
+document.querySelectorAll(".answers button");
+
+buttons.forEach(btn => {
+
+btn.disabled = false;
+
+btn.classList.remove("correct");
+btn.classList.remove("wrong");
+
+});
+
+}
+
+function checkAnswer(index){
+
+if(answered) return;
+
+answered = true;
+
+let buttons =
+document.querySelectorAll(".answers button");
+
+buttons.forEach(btn => btn.disabled = true);
+
+if(index == games[current].correct){
+
+score++;
+
+document.getElementById("score").innerHTML =
+score;
+
+document.getElementById("result").innerHTML =
+"✅ Туура!";
+
+buttons[index].classList.add("correct");
+
+}else{
+
+document.getElementById("result").innerHTML =
+"❌ Ката!";
+
+buttons[index].classList.add("wrong");
+
+buttons[
+games[current].correct
+].classList.add("correct");
+
+}
+
+}
+
+function nextWord(){
+
+current++;
+
+if(current < games.length){
+
+loadGame();
+
+}else{
+
+document.querySelector(".game-box").innerHTML =
+
+"<h1>🏆 Оюн аяктады!</h1>" +
+
+"<p class='result'>Жыйынтык: "
++ score +
+" / "
++ games.length +
+"</p>";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

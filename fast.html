@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Тез жооп берүү</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+.game-box{
+    width:90%;
+    max-width:800px;
+    margin:50px auto;
+
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(20px);
+
+    border-radius:35px;
+
+    padding:40px;
+
+    text-align:center;
+}
+
+.timer{
+    font-size:40px;
+    font-weight:800;
+    color:#ef4444;
+
+    margin-bottom:20px;
+}
+
+.score{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.question{
+    font-size:30px;
+    font-weight:700;
+
+    margin:25px 0;
+}
+
+.answers button{
+    width:100%;
+
+    padding:18px;
+
+    margin:10px 0;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,.8);
+
+    font-size:20px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.answers button:hover{
+    transform:translateY(-3px);
+}
+
+.correct{
+    background:#dcfce7 !important;
+}
+
+.wrong{
+    background:#fee2e2 !important;
+}
+
+.result{
+    margin-top:20px;
+    font-size:24px;
+    font-weight:700;
+}
+
+.next-btn{
+    margin-top:20px;
+
+    padding:15px 35px;
+
+    border:none;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        135deg,
+        #8b5cf6,
+        #ec4899
+    );
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="aurora aurora1"></div>
+<div class="aurora aurora2"></div>
+<div class="aurora aurora3"></div>
+
+<header>
+
+<div class="subtitle">
+Электрондук окуу китеп
+</div>
+
+<h1>⚡ ТЕЗ ЖООП БЕРҮҮ</h1>
+
+</header>
+
+<div class="game-box">
+
+<div class="timer" id="timer">
+10
+</div>
+
+<div class="score">
+Упай: <span id="score">0</span>
+</div>
+
+<div class="question" id="question"></div>
+
+<div class="answers">
+
+<button id="a0" onclick="checkAnswer(0)"></button>
+
+<button id="a1" onclick="checkAnswer(1)"></button>
+
+<button id="a2" onclick="checkAnswer(2)"></button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button class="next-btn"
+onclick="nextQuestion()">
+Кийинки </button>
+
+</div>
+
+<script>
+
+let questions = [
+
+{
+q:"IPv6 дареги канча биттен турат?",
+a:["64 бит","128 бит","256 бит"],
+correct:1
+},
+
+{
+q:"CPU деген эмне?",
+a:["Оперативдүү эстутум","Борбордук процессор","Катуу диск"],
+correct:1
+},
+
+{
+q:"Кайсы алгоритмдин орточо татаалдыгы O(n log n)?",
+a:["Bubble Sort","Quick Sort","Linear Search"],
+correct:1
+},
+
+{
+q:"HTMLде гипершилтеме түзүү үчүн кайсы тег колдонулат?",
+a:["<a>","<link>","<href>"],
+correct:0
+},
+
+{
+q:"SQL командасынын кайсынысы маалымат алуу үчүн колдонулат?",
+a:["DELETE","SELECT","INSERT"],
+correct:1
+},
+
+{
+q:"RAM өчүрүлгөндө эмне болот?",
+a:["Маалымат сакталат","Маалымат жоголот","Маалымат интернетке кетет"],
+correct:1
+},
+
+{
+q:"Бинардык системада 1010 саны ондук системада канча болот?",
+a:["8","10","12"],
+correct:1
+},
+
+{
+q:"HTTPS протоколундагы 'S' эмнени билдирет?",
+a:["Secure","Server","System"],
+correct:0
+},
+
+{
+q:"Компьютердик тармактагы DNS кызматы эмне кылат?",
+a:["Домейнди IPге айландырат","Файл сактайт","Вирус издейт"],
+correct:0
+},
+
+{
+q:"JavaScript кайсы тилге кирет?",
+a:["Белгилөө тили","Программалоо тили","Операциялык система"],
+correct:1
+},
+
+{
+q:"1 байт канча биттен турат?",
+a:["4","8","16"],
+correct:1
+},
+
+{
+q:"SSD технологиясында кыймылдуу бөлүк барбы?",
+a:["Ооба","Жок","Кээде"],
+correct:1
+},
+
+{
+q:"Веб-барактын стилин кайсы технология башкарат?",
+a:["HTML","CSS","SQL"],
+correct:1
+},
+
+{
+q:"'if' оператору эмне үчүн колдонулат?",
+a:["Шарт текшерүү үчүн","Цикл үчүн","Файл ачуу үчүн"],
+correct:0
+},
+
+{
+q:"Кайсысы маалымат базасы болуп саналат?",
+a:["MySQL","Photoshop","PowerPoint"],
+correct:0
+},
+
+{
+q:"Unicode эмне үчүн колдонулат?",
+a:["Бардык тилдердин символдорун коддоо үчүн","Видео монтаж үчүн","Интернет түзүү үчүн"],
+correct:0
+},
+
+{
+q:"Компьютердин эң тез эстутуму кайсы?",
+a:["RAM","Кэш","SSD"],
+correct:1
+},
+
+{
+q:"URL деген эмне?",
+a:["Веб-дарек","Операциялык система","Процессор"],
+correct:0
+},
+
+{
+q:"Компилятор эмне кылат?",
+a:["Кодду машиналык тилге айлантат","Вирус жок кылат","Файл көчүрөт"],
+correct:0
+},
+
+{
+q:"Жасалма интеллекттин негизги бөлүгү?",
+a:["Машиналык окутуу","Принтер","Монитор"],
+correct:0
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let time = 10;
+let timer;
+
+loadQuestion();
+
+function startTimer(){
+
+clearInterval(timer);
+
+time = 10;
+
+document.getElementById("timer").innerHTML = time;
+
+timer = setInterval(function(){
+
+time--;
+
+document.getElementById("timer").innerHTML = time;
+
+if(time <= 0){
+
+clearInterval(timer);
+
+document.getElementById("result").innerHTML =
+"⏰ Убакыт бүттү!";
+
+answered = true;
+
+}
+
+},1000);
+
+}
+
+function loadQuestion(){
+
+answered = false;
+
+document.getElementById("result").innerHTML = "";
+
+document.getElementById("question").innerHTML =
+questions[current].q;
+
+document.getElementById("a0").innerHTML =
+questions[current].a[0];
+
+document.getElementById("a1").innerHTML =
+questions[current].a[1];
+
+document.getElementById("a2").innerHTML =
+questions[current].a[2];
+
+startTimer();
+
+}
+
+function checkAnswer(index){
+
+if(answered) return;
+
+answered = true;
+
+clearInterval(timer);
+
+if(index == questions[current].correct){
+
+score++;
+
+document.getElementById("score").innerHTML =
+score;
+
+document.getElementById("result").innerHTML =
+"🔥 Тез жана туура жооп!";
+
+}else{
+
+document.getElementById("result").innerHTML =
+"❌ Ката жооп!";
+}
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current < questions.length){
+
+loadQuestion();
+
+}else{
+
+document.querySelector(".game-box").innerHTML =
+
+"<h1>🏆 Оюн аяктады!</h1>" +
+
+"<p class='result'>Жыйынтык: "
++ score +
+" / "
++ questions.length +
+"</p>";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

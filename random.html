@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Кокус суроо</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+.game-box{
+    width:90%;
+    max-width:800px;
+    margin:50px auto;
+
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(20px);
+
+    border-radius:35px;
+
+    padding:40px;
+
+    text-align:center;
+}
+
+.score{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.question{
+    font-size:30px;
+    font-weight:700;
+
+    margin:25px 0;
+}
+
+.answers button{
+
+    width:100%;
+
+    padding:18px;
+
+    margin:10px 0;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,.8);
+
+    font-size:20px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.answers button:hover{
+    transform:translateY(-3px);
+}
+
+.correct{
+    background:#dcfce7 !important;
+}
+
+.wrong{
+    background:#fee2e2 !important;
+}
+
+.result{
+    margin-top:20px;
+    font-size:24px;
+    font-weight:700;
+}
+
+.random-btn{
+
+    margin-top:20px;
+
+    padding:15px 35px;
+
+    border:none;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        135deg,
+        #8b5cf6,
+        #ec4899
+    );
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="aurora aurora1"></div>
+<div class="aurora aurora2"></div>
+<div class="aurora aurora3"></div>
+
+<header>
+
+<div class="subtitle">
+Электрондук окуу китеп
+</div>
+
+<h1>🎲 КОКУС СУРОО</h1>
+
+</header>
+
+<div class="game-box">
+
+<div class="score">
+Упай: <span id="score">0</span>
+</div>
+
+<div class="question" id="question">
+🎲 "Суроо алуу" баскычын басыңыз
+</div>
+
+<div class="answers">
+
+<button id="a0" onclick="checkAnswer(0)"></button>
+
+<button id="a1" onclick="checkAnswer(1)"></button>
+
+<button id="a2" onclick="checkAnswer(2)"></button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button class="random-btn"
+onclick="randomQuestion()">
+🎲 Суроо алуу </button>
+
+</div>
+
+<script>
+
+let score = 0;
+
+let questions = [
+
+{
+q:"ASCII коддоо системасынын негизги милдети эмне?",
+a:[
+"Символдорду сандык кодго айлантуу",
+"Интернетти тездетүү",
+"Сүрөттөрдү сактоо"
+],
+correct:0
+},
+
+{
+q:"Оперативдүү эстутумдун (RAM) өзгөчөлүгү кайсы?",
+a:[
+"Маалымат түбөлүк сакталат",
+"Маалымат убактылуу сакталат",
+"Интернетке туташтырат"
+],
+correct:1
+},
+
+{
+q:"Кайсы түзүлүш компьютердин «мээси» деп аталат?",
+a:[
+"Монитор",
+"Процессор",
+"Катуу диск"
+],
+correct:1
+},
+
+{
+q:"Unicode эмне үчүн түзүлгөн?",
+a:[
+"Вирустарды жок кылуу үчүн",
+"Дүйнө тилдеринин символдорун коддоо үчүн",
+"Интернет түзүү үчүн"
+],
+correct:1
+},
+
+{
+q:"SSD менен HDDнин негизги айырмасы?",
+a:[
+"SSD ылдамыраак иштейт",
+"HDD интернетке чыгат",
+"SSD монитор катары колдонулат"
+],
+correct:0
+},
+
+{
+q:"Маалыматтык коопсуздуктун негизги принциптеринин бири?",
+a:[
+"Оюн ойноо",
+"Купуялуулук",
+"Форматтоо"
+],
+correct:1
+},
+
+{
+q:"Алгоритмдин эң маанилүү касиеттеринин бири?",
+a:[
+"Аяктуулук",
+"Көлөмдүүлүк",
+"Түстүүлүк"
+],
+correct:0
+},
+
+{
+q:"Веб-барактын түзүлүшүн кайсы тил түзөт?",
+a:[
+"CSS",
+"HTML",
+"Excel"
+],
+correct:1
+},
+
+{
+q:"CSS негизинен эмне үчүн колдонулат?",
+a:[
+"Дизайн үчүн",
+"Маалымат сактоо үчүн",
+"Вирус издөө үчүн"
+],
+correct:0
+},
+
+{
+q:"JavaScript эмне кошот?",
+a:[
+"Интерактивдүүлүк",
+"Катуу диск",
+"Операциялык система"
+],
+correct:0
+},
+
+{
+q:"Пиксел деген эмне?",
+a:[
+"Процессордун бөлүгү",
+"Сүрөттүн эң кичинекей элементи",
+"Тармактык кабель"
+],
+correct:1
+},
+
+{
+q:"Булут технологияларынын артыкчылыгы?",
+a:[
+"Компьютерди муздатуу",
+"Маалыматка каалаган жерден жетүү",
+"Вирусту жок кылуу"
+],
+correct:1
+},
+
+{
+q:"Маалымат базасы эмне үчүн керек?",
+a:[
+"Музыка угуу үчүн",
+"Маалыматтарды уюшкан түрдө сактоо үчүн",
+"Видео тартуу үчүн"
+],
+correct:1
+},
+
+{
+q:"Машиналык окутуу эмнеге байланыштуу?",
+a:[
+"Мониторго",
+"Жасалма интеллектке",
+"Принтерге"
+],
+correct:1
+},
+
+{
+q:"TCP/IP эмне?",
+a:[
+"Тармактык протоколдор жыйындысы",
+"Графикалык редактор",
+"Антивирус"
+],
+correct:0
+},
+
+{
+q:"HTML аббревиатурасынын толук аталышы?",
+a:[
+"HyperText Markup Language",
+"HighText Machine Language",
+"Hyper Transfer Main Link"
+],
+correct:0
+},
+
+{
+q:"Кайсы түзүлүш маалыматтарды узак убакытка сактайт?",
+a:[
+"RAM",
+"HDD/SSD",
+"Процессор"
+],
+correct:1
+},
+
+{
+q:"IPv4 дареги канча биттен турат?",
+a:[
+"64",
+"32",
+"128"
+],
+correct:1
+},
+
+{
+q:"Вектордук графиканын артыкчылыгы?",
+a:[
+"Чоңойтсо сапаты бузулбайт",
+"Файл көлөмү чоң болот",
+"Түссүз болот"
+],
+correct:0
+},
+
+{
+q:"SQL эмне үчүн колдонулат?",
+a:[
+"Маалымат базасын башкаруу үчүн",
+"Сүрөт тартуу үчүн",
+"Видео монтаж үчүн"
+],
+correct:0
+}
+
+];
+let currentQuestion;
+
+function randomQuestion(){
+
+document.getElementById("result").innerHTML = "";
+
+let random =
+Math.floor(
+Math.random() * questions.length
+);
+
+currentQuestion =
+questions[random];
+
+document.getElementById("question").innerHTML =
+currentQuestion.q;
+
+document.getElementById("a0").innerHTML =
+currentQuestion.a[0];
+
+document.getElementById("a1").innerHTML =
+currentQuestion.a[1];
+
+document.getElementById("a2").innerHTML =
+currentQuestion.a[2];
+
+}
+
+function checkAnswer(index){
+
+if(!currentQuestion) return;
+
+if(index == currentQuestion.correct){
+
+score++;
+
+document.getElementById("score").innerHTML =
+score;
+
+document.getElementById("result").innerHTML =
+"🎉 Туура жооп!";
+
+}else{
+
+document.getElementById("result").innerHTML =
+"❌ Ката жооп!";
+}
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Чын же жалган</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+.game-box{
+    width:90%;
+    max-width:800px;
+    margin:50px auto;
+
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(20px);
+
+    border-radius:35px;
+
+    padding:40px;
+
+    text-align:center;
+}
+
+.score{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.statement{
+    font-size:32px;
+    font-weight:700;
+    margin:30px 0;
+    color:#111827;
+}
+
+.buttons button{
+    width:100%;
+    padding:18px;
+    margin:10px 0;
+
+    border:none;
+
+    border-radius:18px;
+
+    font-size:20px;
+
+    cursor:pointer;
+
+    background:rgba(255,255,255,.8);
+
+    transition:.3s;
+}
+
+.buttons button:hover{
+    transform:translateY(-3px);
+}
+
+.correct{
+    background:#dcfce7 !important;
+}
+
+.wrong{
+    background:#fee2e2 !important;
+}
+
+.result{
+    margin-top:20px;
+    font-size:24px;
+    font-weight:700;
+}
+
+.next-btn{
+    margin-top:20px;
+
+    padding:15px 35px;
+
+    border:none;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        135deg,
+        #8b5cf6,
+        #ec4899
+    );
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="aurora aurora1"></div>
+<div class="aurora aurora2"></div>
+<div class="aurora aurora3"></div>
+
+<header>
+
+<div class="subtitle">
+Электрондук окуу китеп
+</div>
+
+<h1>🎯 ЧЫН ЖЕ ЖАЛГАН </h1>
+
+</header>
+
+<div class="game-box">
+
+<div class="score">
+Упай: <span id="score">0</span>
+</div>
+
+<div class="statement" id="statement"></div>
+
+<div class="buttons">
+
+<button onclick="checkAnswer(true)">
+✅ Чын 
+</button>
+
+<button onclick="checkAnswer(false)">
+❌ Жалган 
+</button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button class="next-btn"
+onclick="nextQuestion()">
+Кийинки </button>
+
+</div>
+
+<script>
+let questions = [
+
+{
+text:"1 байт 8 биттен турат.",
+answer:true
+},
+
+{
+text:"SSD дискте кыймылдуу диск айланат.",
+answer:false
+},
+
+{
+text:"HTML программалоо тили болуп саналат.",
+answer:false
+},
+
+{
+text:"CSS веб-барактын дизайнын түзүү үчүн колдонулат.",
+answer:true
+},
+
+{
+text:"IPv6 дареги 128 биттен турат.",
+answer:true
+},
+
+{
+text:"RAM компьютер өчкөндөн кийин маалыматты сактап калат.",
+answer:false
+},
+
+{
+text:"Алгоритм сөзсүз түрдө аякташы керек.",
+answer:true
+},
+
+{
+text:"SQL сүрөттөрдү редакциялоо үчүн колдонулат.",
+answer:false
+},
+
+{
+text:"Пиксел сүрөттүн эң кичинекей элементи болуп эсептелет.",
+answer:true
+},
+
+{
+text:"Unicode дүйнөдөгү бардык тилдердин символдорун камтый алат.",
+answer:true
+},
+
+{
+text:"TCP/IP операциялык система болуп саналат.",
+answer:false
+},
+
+{
+text:"Компилятор кодду машиналык тилге айландырат.",
+answer:true
+},
+
+{
+text:"JavaScript сервердик операциялык система болуп эсептелет.",
+answer:false
+},
+
+{
+text:"Булут технологиялары маалыматтарды интернет аркылуу сактоого мүмкүндүк берет.",
+answer:true
+},
+
+{
+text:"MySQL маалымат базасын башкаруу системасы болуп саналат.",
+answer:true
+},
+
+{
+text:"Бинардык системада 1010 саны ондук системада 12ге барабар.",
+answer:false
+},
+
+{
+text:"Кэш эстутум RAMга караганда жайыраак иштейт.",
+answer:false
+},
+
+{
+text:"HTTPS протоколу маалыматтарды шифрлөөнү колдойт.",
+answer:true
+},
+
+{
+text:"Вектордук сүрөт чоңойтулганда сапаты начарлайт.",
+answer:false
+},
+
+{
+text:"Жасалма интеллект машиналык окутууну колдоно алат.",
+answer:true
+},
+
+{
+text:"Excel электрондук таблицалар менен иштөө үчүн колдонулат.",
+answer:true
+},
+
+{
+text:"Процессор компьютерде маалыматтарды иштетет.",
+answer:true
+},
+
+{
+text:"DNS домендик аттарды IP даректерге айлантат.",
+answer:true
+},
+
+{
+text:"Linux браузер болуп саналат.",
+answer:false
+},
+
+{
+text:"Компьютердик вирус аппараттык түзүлүш болуп эсептелет.",
+answer:false
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+loadQuestion();
+
+function loadQuestion(){
+
+answered = false;
+
+document.getElementById("result").innerHTML = "";
+
+document.getElementById("statement").innerHTML =
+questions[current].text;
+
+}
+
+function checkAnswer(userAnswer){
+
+if(answered) return;
+
+answered = true;
+
+if(userAnswer === questions[current].answer){
+
+score++;
+
+document.getElementById("score").innerHTML =
+score;
+
+document.getElementById("result").innerHTML =
+"✅ Туура жооп!";
+
+}else{
+
+document.getElementById("result").innerHTML =
+"❌ Ката жооп!";
+}
+
+}
+
+function nextQuestion(){
+
+current++;
+
+if(current < questions.length){
+
+loadQuestion();
+
+}else{
+
+document.querySelector(".game-box").innerHTML =
+
+"<h1>🏆 Оюн аяктады!</h1>" +
+
+"<p class='result'>Жыйынтык: "
++ score +
+" / "
++ questions.length +
+"</p>";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
